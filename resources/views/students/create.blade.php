@@ -1,56 +1,16 @@
+@extends('layouts.app')
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Add Student</title>
-</head>
-<body>
+@section('title', 'Create Student')
 
-    <h1>Register New Student</h1>
+@section('content')
 
-    <form action="{{ route('students.store') }}" method="POST">
-        @csrf
+<h1>Add New Student</h1>
 
-        <label>Name:</label><br>
-        <input type="text" name="name" value="{{ old('name') }}">
-        @error('name')
-            <p>{{ $message }}</p>
-        @enderror
-        <br><br>
+<form action="{{ route('students.store') }}" method="POST">
+    @csrf
+    @include('students._form')
+</form>
 
-        <label>Email:</label><br>
-        <input type="email" name="email" value="{{ old('email') }}">
-        @error('email')
-            <p>{{ $message }}</p>
-        @enderror
-        <br><br>
+<a href="{{ route('students.index') }}">Back to Students</a>
 
-        <label>Phone:</label><br>
-        <input type="text" name="phone" value="{{ old('phone') }}">
-        @error('phone')
-            <p>{{ $message }}</p>
-        @enderror
-        <br><br>
-
-        <label>Address:</label><br>
-        <textarea name="address">{{ old('address') }}</textarea>
-        @error('address')
-            <p>{{ $message }}</p>
-        @enderror
-        <br><br>
-
-        <label>Date of Birth:</label><br>
-        <input type="date" name="date_of_birth" value="{{ old('date_of_birth') }}">
-        @error('date_of_birth')
-            <p>{{ $message }}</p>
-        @enderror
-        <br><br>
-
-        <button type="submit">Save Student</button>
-    </form>
-
-    <br>
-    <a href="{{ route('students.index') }}">Back to Student List</a>
-
-</body>
-</html>
+@endsection

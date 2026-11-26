@@ -4,14 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\Student;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
     public function index()
     {
-        $students = Student::all();
-
-        return view('students.index', compact('students'));
+        return view('students.index', [
+            'students' => Student::all()
+        ]);
     }
 
     public function create()
@@ -21,15 +22,7 @@ class StudentController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:students,email',
-            'phone' => 'required|string|max:20',
-            'address' => 'required|string',
-            'date_of_birth' => 'required|date',
-        ]);
-
-        Student::create($validated);
+        Student::create($request->validate($this->rules()));
 
         return redirect()->route('students.index')
             ->with('success', 'Student created successfully.');
@@ -47,15 +40,7 @@ class StudentController extends Controller
 
     public function update(Request $request, Student $student)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:students,email,' . $student->id,
-            'phone' => 'required|string|max:20',
-            'address' => 'required|string',
-            'date_of_birth' => 'required|date',
-        ]);
-
-        $student->update($validated);
+        $student->update($request->validate($this->rules($student)));
 
         return redirect()->route('students.index')
             ->with('success', 'Student updated successfully.');
@@ -67,5 +52,21 @@ class StudentController extends Controller
 
         return redirect()->route('students.index')
             ->with('success', 'Student deleted successfully.');
+    }
+
+    private function rules(?Student $student = null): array
+    {
+        return [
+            'name' => 'required|string|max:255',
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('students')->ignore($student?->id),
+            ],
+            'phone' => 'required|string|max:20',
+            'address' => 'required|string',
+            'date_of_birth' => 'required|date',
+        ];
     }
 }

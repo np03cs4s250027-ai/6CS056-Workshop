@@ -1,17 +1,29 @@
 
+
 <?php
 
-namespace App\Models;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-use Illuminate\Database\Eloquent\Model;
-
-class Student extends Model
+return new class extends Migration
 {
-    protected $fillable = [
-        'name',
-        'email',
-        'phone',
-        'address',
-        'date_of_birth',
-    ];
-}
+    public function up(): void
+    {
+        Schema::create('courses', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->text('description')->nullable();
+            $table->integer('duration');
+            $table->decimal('fee', 10, 2);
+            $table->string('difficulty');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('courses');
+    }
+};
+
