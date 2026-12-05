@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>@yield('title', 'Laravel Workshop 2')</title>
+    <title>@yield('title', 'Laravel Workshop 4')</title>
 
     <style>
         body {
@@ -75,8 +75,20 @@
 <body>
 
     <nav>
-        <a href="{{ route('students.index') }}">Students</a>
-        <a href="{{ route('courses.index') }}">Courses</a>
+        @auth
+            <a href="{{ route('students.index') }}">Students</a>
+            <a href="{{ route('courses.index') }}">Courses</a>
+
+            <form action="{{ route('logout') }}" method="POST" style="display:inline;">
+                @csrf
+                <button type="submit">Logout</button>
+            </form>
+        @endauth
+
+        @guest
+            <a href="{{ route('login') }}">Login</a>
+            <a href="{{ route('register') }}">Register</a>
+        @endguest
     </nav>
 
     <main>
@@ -88,7 +100,7 @@
     </main>
 
     <footer>
-        Laravel Workshop 2 - MVC
+        Laravel Workshop 4 - Authentication and Authorization
     </footer>
 
 </body>
