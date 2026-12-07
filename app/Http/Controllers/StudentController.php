@@ -10,8 +10,53 @@ class StudentController extends Controller
 {
     public function index()
     {
-        return view('students.index', [
-            'students' => Student::all()
+        // Workshop 5: Return the page.
+        // Student records will be loaded using Fetch.
+        return view('students.index');
+    }
+
+    // Workshop 5: Return student data for search and pagination
+    public function data(Request $request)
+    {
+        $search = $request->input('search', '');
+
+        $page = max(1, (int) $request->input('page', 1));
+
+        $perPage = 10;
+
+        $query = Student::query();
+
+        // Search by student name or email
+        if ($search !== '') {
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('email', 'like', '%' . $search . '%');
+            });
+        }
+
+        $totalStudents = $query->count();
+
+        $lastPage = max(1, (int) ceil($totalStudents / $perPage));
+
+        $students = $query
+    ->orderBy('id')
+    ->skip(($page - 1) * $perPage)
+    ->take($perPage)
+    ->get()
+    ->map(function ($student) {
+        return [
+            'id' => $student->id,
+            'name' => $student->name,
+            'email' => $student->email,
+            'phone' => $student->phone,
+            'age' => $student->age,
+        ];
+    });
+
+        return response()->json([
+            'students' => $students,
+            'current_page' => $page,
+            'last_page' => $lastPage
         ]);
     }
 

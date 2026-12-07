@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -21,6 +20,15 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+    // Workshop 5: Course Search
+    Route::get('/courses/search', [CourseController::class, 'search'])
+        ->name('courses.search');
+
+    // Workshop 5: Student Search and Pagination
+    Route::get('/students/data', [StudentController::class, 'data'])
+        ->name('students.data');
+
+    // Existing resource routes
     Route::resource('students', StudentController::class);
     Route::resource('courses', CourseController::class);
 });

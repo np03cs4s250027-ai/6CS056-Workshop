@@ -22,6 +22,30 @@ class CourseController extends Controller
         ]);
     }
 
+    // Workshop 5: Search courses by name
+    public function search(Request $request)
+    {
+        $search = $request->input('search', '');
+
+        $user = $request->user();
+
+        $courses = $user->role === 'admin'
+            ? Course::query()
+            : $user->courses();
+
+        $courses = $courses
+            ->where('name', 'like', '%' . $search . '%')
+            ->get([
+                'id',
+                'name',
+                'duration',
+                'fee',
+                'difficulty'
+            ]);
+
+        return response()->json($courses);
+    }
+
     public function create()
     {
         return view('course.create');
