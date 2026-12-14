@@ -2,63 +2,115 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Course;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class CourseController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        $user = auth()->user();
+
+        $courses = $user->role === 'admin'
+            ? Course::all()
+            : $user->courses()->get();
+
+        return view('course.list', [
+            'courses' => $courses
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    // Workshop 5: Search courses by name
+    public function search(Request $request)
+    {
+        $search = $request->input('search', '');
+
+        $user = $request->user();
+
+        $courses = $user->role === 'admin'
+            ? Course::query()
+            : $user->courses();
+
+        $courses = $courses
+            ->where('name', 'like', '%' . $search . '%')
+            ->get([
+                'id',
+                'name',
+                'duration',
+                'fee',
+                'difficulty'
+            ]);
+
+        return response()->json($courses);
+    }
+
     public function create()
     {
-        //
+        return view('course.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $validated = $request->validate($this->rules());
+
+        $course = $request->user()->courses()->create($validated);
+
+        return redirect()
+            ->route('courses.index')
+            ->with('success', "Course {$course->name} created successfully!");
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function show(Course $course)
     {
-        //
+        Gate::authorize('manage-course', $course);
+
+        return view('course.detail', compact('course'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function edit(Course $course)
     {
-        //
+        Gate::authorize('manage-course', $course);
+
+        return view('course.edit', compact('course'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Course $course)
     {
-        //
+        Gate::authorize('manage-course', $course);
+
+        $course->update(
+            $request->validate($this->rules())
+        );
+
+        return redirect()
+            ->route('courses.show', $course)
+            ->with('success', 'Course updated successfully!');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(Course $course)
     {
-        //
+        Gate::authorize('manage-course', $course);
+
+        $course->delete();
+
+        return redirect()
+            ->route('courses.index')
+            ->with('success', 'Course deleted successfully!');
+    }
+
+    private function rules(): array
+    {
+        return [
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'duration' => 'required|integer|min:1',
+            'fee' => 'required|numeric|min:0',
+            'difficulty' => [
+                'required',
+                Rule::in(['Easy', 'Medium', 'Hard'])
+            ],
+        ];
     }
 }

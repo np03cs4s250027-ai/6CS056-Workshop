@@ -4,14 +4,60 @@ namespace App\Http\Controllers;
 
 use App\Models\Student;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
     public function index()
     {
-        $students = Student::all();
+        // Workshop 5: Return the page.
+        // Student records will be loaded using Fetch.
+        return view('students.index');
+    }
 
-        return view('students.index', compact('students'));
+    // Workshop 5: Return student data for search and pagination
+    public function data(Request $request)
+    {
+        $search = $request->input('search', '');
+
+        $page = max(1, (int) $request->input('page', 1));
+
+        $perPage = 10;
+
+        $query = Student::query();
+
+        // Search by student name or email
+        if ($search !== '') {
+            $query->where(function ($query) use ($search) {
+                $query->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('email', 'like', '%' . $search . '%');
+            });
+        }
+
+        $totalStudents = $query->count();
+
+        $lastPage = max(1, (int) ceil($totalStudents / $perPage));
+
+        $students = $query
+    ->orderBy('id')
+    ->skip(($page - 1) * $perPage)
+    ->take($perPage)
+    ->get()
+    ->map(function ($student) {
+        return [
+            'id' => $student->id,
+            'name' => $student->name,
+            'email' => $student->email,
+            'phone' => $student->phone,
+            'age' => $student->age,
+        ];
+    });
+
+        return response()->json([
+            'students' => $students,
+            'current_page' => $page,
+            'last_page' => $lastPage
+        ]);
     }
 
     public function create()
@@ -21,15 +67,7 @@ class StudentController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:students,email',
-            'phone' => 'required|string|max:20',
-            'address' => 'required|string',
-            'date_of_birth' => 'required|date',
-        ]);
-
-        Student::create($validated);
+        Student::create($request->validate($this->rules()));
 
         return redirect()->route('students.index')
             ->with('success', 'Student created successfully.');
@@ -47,15 +85,7 @@ class StudentController extends Controller
 
     public function update(Request $request, Student $student)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:students,email,' . $student->id,
-            'phone' => 'required|string|max:20',
-            'address' => 'required|string',
-            'date_of_birth' => 'required|date',
-        ]);
-
-        $student->update($validated);
+        $student->update($request->validate($this->rules($student)));
 
         return redirect()->route('students.index')
             ->with('success', 'Student updated successfully.');
@@ -67,5 +97,21 @@ class StudentController extends Controller
 
         return redirect()->route('students.index')
             ->with('success', 'Student deleted successfully.');
+    }
+
+    private function rules(?Student $student = null): array
+    {
+        return [
+            'name' => 'required|string|max:255',
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('students')->ignore($student?->id),
+            ],
+            'phone' => 'required|string|max:20',
+            'address' => 'required|string',
+            'date_of_birth' => 'required|date',
+        ];
     }
 }

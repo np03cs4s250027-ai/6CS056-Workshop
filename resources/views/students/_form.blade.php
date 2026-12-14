@@ -1,0 +1,79 @@
+<div class="space-y-5">
+
+    <div>
+        <label for="name" class="mb-2 block text-sm font-medium text-gray-700">
+            Name
+        </label>
+        <input
+            type="text"
+            id="name"
+            name="name"
+            value="{{ old('name', $student->name ?? '') }}"
+            required
+            class="block w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+        >
+    </div>
+
+    <div>
+        <label for="email" class="mb-2 block text-sm font-medium text-gray-700">
+            Email
+        </label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            value="{{ old('email', $student->email ?? '') }}"
+            required
+            class="block w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+        >
+    </div>
+
+    <div>
+        <label for="phone" class="mb-2 block text-sm font-medium text-gray-700">
+            Phone
+        </label>
+        <input
+            type="text"
+            id="phone"
+            name="phone"
+            value="{{ old('phone', $student->phone ?? '') }}"
+            required
+            class="block w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+        >
+    </div>
+
+    <div>
+        <label for="address" class="mb-2 block text-sm font-medium text-gray-700">
+            Address
+        </label>
+        <textarea
+            id="address"
+            name="address"
+            rows="3"
+            required
+            class="block w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+        >{{ old('address', $student->address ?? '') }}</textarea>
+    </div>
+
+    <div>
+        <label for="date_of_birth" class="mb-2 block text-sm font-medium text-gray-700">
+            Date of Birth
+        </label>
+        <input
+            type="date"
+            id="date_of_birth"
+            name="date_of_birth"
+            value="{{ old('date_of_birth', isset($student) ? $student->date_of_birth?->format('Y-m-d') : '') }}"
+            required
+            class="block w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+        >
+    </div>
+
+    <button
+        type="submit"
+        class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+    >
+        Save Student
+    </button>
+
+</div>

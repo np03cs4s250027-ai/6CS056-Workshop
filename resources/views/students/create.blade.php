@@ -1,56 +1,37 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Add Student</title>
-</head>
-<body>
+@extends('layouts.app')
 
-    <h1>Register New Student</h1>
+@section('title', 'Create Student')
 
-    <form action="{{ route('students.store') }}" method="POST">
-        @csrf
+@section('content')
+<div class="mx-auto max-w-3xl">
 
-        <label>Name:</label><br>
-        <input type="text" name="name" value="{{ old('name') }}">
-        @error('name')
-            <p>{{ $message }}</p>
-        @enderror
-        <br><br>
+    <div class="mb-6">
+        <h1 class="text-3xl font-bold tracking-tight text-gray-900">
+            Add New Student
+        </h1>
+        <p class="mt-2 text-sm text-gray-600">
+            Enter the student's details below to add them to the system.
+        </p>
+    </div>
 
-        <label>Email:</label><br>
-        <input type="email" name="email" value="{{ old('email') }}">
-        @error('email')
-            <p>{{ $message }}</p>
-        @enderror
-        <br><br>
+    <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
 
-        <label>Phone:</label><br>
-        <input type="text" name="phone" value="{{ old('phone') }}">
-        @error('phone')
-            <p>{{ $message }}</p>
-        @enderror
-        <br><br>
+        <form action="{{ route('students.store') }}" method="POST">
+            @csrf
 
-        <label>Address:</label><br>
-        <textarea name="address">{{ old('address') }}</textarea>
-        @error('address')
-            <p>{{ $message }}</p>
-        @enderror
-        <br><br>
+            @include('students._form')
 
-        <label>Date of Birth:</label><br>
-        <input type="date" name="date_of_birth" value="{{ old('date_of_birth') }}">
-        @error('date_of_birth')
-            <p>{{ $message }}</p>
-        @enderror
-        <br><br>
+        </form>
 
-        <button type="submit">Save Student</button>
-    </form>
+    </div>
 
-    <br>
-    <a href="{{ route('students.index') }}">Back to Student List</a>
+    <div class="mt-6">
+        <a href="{{ route('students.index') }}"
+           class="inline-flex items-center text-sm font-medium text-gray-600 transition hover:text-blue-600">
+            &larr; Back to Students
+        </a>
+    </div>
 
-</body>
-</html>
+</div>
+@endsection
