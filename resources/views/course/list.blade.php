@@ -1,65 +1,102 @@
-\
+
 @extends('layouts.app')
 
 @section('title', 'Courses')
 
 @section('content')
 
-<h1>Courses List</h1>
+<div class="space-y-6">
 
-<a href="{{ route('courses.create') }}">Add New Course</a>
+    {{-- Page Heading --}}
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Courses List</h1>
+            <p class="mt-1 text-sm text-gray-500">
+                Manage and view all available courses.
+            </p>
+        </div>
 
-<br><br>
+        <a href="{{ route('courses.create') }}"
+           class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
+            + Add New Course
+        </a>
+    </div>
 
-<input
-    type="text"
-    id="course-search"
-    placeholder="Search courses by name..."
->
+    {{-- Search and Table --}}
+    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
 
-<p id="course-message"></p>
+        <div class="mb-5">
+            <label for="course-search"
+                   class="mb-2 block text-sm font-medium text-gray-700">
+                Search Courses
+            </label>
 
-<table>
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Duration (Weeks)</th>
-            <th>Fee</th>
-            <th>Difficulty</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
+            <input
+                type="text"
+                id="course-search"
+                placeholder="Search courses by name..."
+                class="block w-full max-w-md rounded-lg border border-gray-300 px-4 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+            >
+        </div>
 
-    <tbody
-        id="course-results"
-        data-search-url="{{ route('courses.search') }}"
-        data-show-url="{{ route('courses.show', ['course' => '__ID__']) }}"
-        data-edit-url="{{ route('courses.edit', ['course' => '__ID__']) }}"
-        data-delete-url="{{ route('courses.destroy', ['course' => '__ID__']) }}"
-    >
-        @forelse($courses as $course)
-            <tr>
-                <td>{{ $course->id }}</td>
-                <td>{{ $course->name }}</td>
-                <td>{{ $course->duration }}</td>
-                <td>{{ $course->fee }}</td>
-                <td>{{ $course->difficulty }}</td>
-                <td>
-                    <a href="{{ route('courses.show', $course) }}">View</a>
+        <p id="course-message" class="mb-3 text-sm text-gray-500" aria-live="polite"></p>
 
-                    <a href="{{ route('courses.edit', $course) }}">Edit</a>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[750px] divide-y divide-gray-200 text-left text-sm">
 
-                    <x-buttons.delete :route="route('courses.destroy', $course)" />
-                </td>
-            </tr>
-        @empty
-            <tr>
-                <td colspan="6">No courses found.</td>
-            </tr>
-        @endforelse
-    </tbody>
-</table>
+                <thead class="bg-gray-50 text-xs uppercase tracking-wider text-gray-600">
+                    <tr>
+                        <th class="px-5 py-3 font-semibold">ID</th>
+                        <th class="px-5 py-3 font-semibold">Name</th>
+                        <th class="px-5 py-3 font-semibold">Duration (Weeks)</th>
+                        <th class="px-5 py-3 font-semibold">Fee</th>
+                        <th class="px-5 py-3 font-semibold">Difficulty</th>
+                        <th class="px-5 py-3 font-semibold">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody
+                    id="course-results"
+                    class="divide-y divide-gray-100 text-gray-700"
+                    data-search-url="{{ route('courses.search') }}"
+                    data-show-url="{{ route('courses.show', ['course' => '__ID__']) }}"
+                    data-edit-url="{{ route('courses.edit', ['course' => '__ID__']) }}"
+                    data-delete-url="{{ route('courses.destroy', ['course' => '__ID__']) }}"
+                >
+                    @forelse($courses as $course)
+                        <tr class="transition hover:bg-gray-50">
+                            <td class="px-5 py-4">{{ $course->id }}</td>
+                            <td class="px-5 py-4 font-medium text-gray-900">
+                                {{ $course->name }}
+                            </td>
+                            <td class="px-5 py-4">{{ $course->duration }}</td>
+                            <td class="px-5 py-4">{{ $course->fee }}</td>
+                            <td class="px-5 py-4">{{ $course->difficulty }}</td>
+                            <td class="px-5 py-4">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <a class="font-medium text-blue-600 hover:text-blue-800"
+                                       href="{{ route('courses.show', $course) }}">View</a>
+
+                                    <a class="font-medium text-indigo-600 hover:text-indigo-800"
+                                       href="{{ route('courses.edit', $course) }}">Edit</a>
+
+                                    <x-buttons.delete :route="route('courses.destroy', $course)" />
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-5 py-8 text-center text-gray-500">
+                                No courses found.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+</div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -73,6 +110,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function createCell(value) {
         const cell = document.createElement('td');
+        cell.className = 'px-5 py-4';
         cell.textContent = value ?? '';
         return cell;
     }
@@ -81,11 +119,13 @@ document.addEventListener('DOMContentLoaded', function () {
         const link = document.createElement('a');
         link.textContent = text;
         link.href = url;
+        link.className = 'font-medium text-blue-600 hover:text-blue-800';
         return link;
     }
 
     function buildCourseRow(course) {
         const row = document.createElement('tr');
+        row.className = 'transition hover:bg-gray-50';
 
         row.appendChild(createCell(course.id));
         row.appendChild(createCell(course.name));
@@ -94,15 +134,22 @@ document.addEventListener('DOMContentLoaded', function () {
         row.appendChild(createCell(course.difficulty));
 
         const actions = document.createElement('td');
+        actions.className = 'px-5 py-4';
+
+        const actionContainer = document.createElement('div');
+        actionContainer.className = 'flex flex-wrap items-center gap-3';
 
         const showUrl = courseResults.dataset.showUrl.replace('__ID__', course.id);
         const editUrl = courseResults.dataset.editUrl.replace('__ID__', course.id);
         const deleteUrl = courseResults.dataset.deleteUrl.replace('__ID__', course.id);
 
-        actions.appendChild(createLink('View', showUrl));
-        actions.appendChild(document.createTextNode(' '));
-        actions.appendChild(createLink('Edit', editUrl));
-        actions.appendChild(document.createTextNode(' '));
+        actions.appendChild(actionContainer);
+
+        actionContainer.appendChild(createLink('View', showUrl));
+
+        const editLink = createLink('Edit', editUrl);
+        editLink.className = 'font-medium text-indigo-600 hover:text-indigo-800';
+        actionContainer.appendChild(editLink);
 
         const form = document.createElement('form');
         form.method = 'POST';
@@ -121,6 +168,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const button = document.createElement('button');
         button.type = 'submit';
         button.textContent = 'Delete';
+        button.className = 'rounded-lg bg-red-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-red-700';
 
         form.appendChild(csrf);
         form.appendChild(method);
@@ -132,7 +180,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        actions.appendChild(form);
+        actionContainer.appendChild(form);
         row.appendChild(actions);
 
         return row;
@@ -172,6 +220,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const cell = document.createElement('td');
 
                 cell.colSpan = 6;
+                cell.className = 'px-5 py-8 text-center text-gray-500';
                 cell.textContent = 'No courses found.';
 
                 row.appendChild(cell);

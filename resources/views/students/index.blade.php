@@ -4,54 +4,98 @@
 @section('title', 'Students')
 
 @section('content')
+<div class="space-y-6">
 
-<h1>Students List</h1>
+    <!-- Page Heading -->
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h1 class="stext-3xl font-bold tracking-tight text-gray-900">
+                Students List
+            </h1>
+            <p class="mt-2 text-sm text-gray-600">
+                View, search and manage registered students.
+            </p>
+        </div>
 
-<a href="{{ route('students.create') }}">Add New Student</a>
+        <a href="{{ route('students.create') }}"
+           class="inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+            + Add New Student
+        </a>
+    </div>
 
-<br><br>
+    <!-- Search -->
+    <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <label for="student-search"
+               class="mb-2 block text-sm font-medium text-gray-700">
+            Search Students
+        </label>
 
-<input
-    type="text"
-    id="student-search"
-    placeholder="Search students by name or email..."
->
+        <input
+            type="text"
+            id="student-search"
+            placeholder="Search students by name or email..."
+            class="block w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm text-gray-900 shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+        >
 
-<p id="student-message"></p>
+        <p id="student-message" class="mt-3 text-sm text-gray-500" aria-live="polite"></p>
+    </div>
 
-<table>
-    <thead>
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Phone</th>
-            <th>Age</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
+    <!-- Students Table -->
+    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[750px] divide-y divide-gray-200 text-left text-sm">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-5 py-4 font-semibold text-gray-700">ID</th>
+                        <th class="px-5 py-4 font-semibold text-gray-700">Name</th>
+                        <th class="px-5 py-4 font-semibold text-gray-700">Email</th>
+                        <th class="px-5 py-4 font-semibold text-gray-700">Phone</th>
+                        <th class="px-5 py-4 font-semibold text-gray-700">Age</th>
+                        <th class="px-5 py-4 font-semibold text-gray-700">Actions</th>
+                    </tr>
+                </thead>
 
-    <tbody
-        id="student-table-body"
-        data-data-url="{{ route('students.data') }}"
-        data-show-url="{{ route('students.show', ['student' => '__ID__']) }}"
-        data-edit-url="{{ route('students.edit', ['student' => '__ID__']) }}"
-        data-delete-url="{{ route('students.destroy', ['student' => '__ID__']) }}"
-    >
-    </tbody>
-</table>
+                <tbody
+                    id="student-table-body"
+                    class="divide-y divide-gray-100 text-gray-700"
+                    data-data-url="{{ route('students.data') }}"
+                    data-show-url="{{ route('students.show', ['student' => '__ID__']) }}"
+                    data-edit-url="{{ route('students.edit', ['student' => '__ID__']) }}"
+                    data-delete-url="{{ route('students.destroy', ['student' => '__ID__']) }}"
+                >
+                </tbody>
+            </table>
+        </div>
 
-<br>
+        <!-- Pagination -->
+        <div class="flex flex-col gap-4 border-t border-gray-200 bg-gray-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <span id="page-info" class="text-sm font-medium text-gray-600">
+                Page 1
+            </span>
 
-<button type="button" id="previous-page" disabled>
-    Previous
-</button>
+            <div class="flex items-center gap-3">
+                <button
+                    type="button"
+                    id="previous-page"
+                    disabled
+                    class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                    Previous
+                </button>
 
-<span id="page-info">Page 1</span>
+                <button
+                    type="button"
+                    id="next-page"
+                    disabled
+                    class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                    Next
+                </button>
+            </div>
+        </div>
+    </div>
 
-<button type="button" id="next-page" disabled>
-    Next
-</button>
+</div>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -72,19 +116,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function createCell(value) {
         const cell = document.createElement('td');
+        cell.className = 'px-5 py-4 whitespace-nowrap';
         cell.textContent = value ?? '';
         return cell;
     }
 
-    function createLink(text, url) {
+    function createLink(text, url, classes) {
         const link = document.createElement('a');
         link.textContent = text;
         link.href = url;
+        link.className = classes;
         return link;
     }
 
     function buildStudentRow(student) {
         const row = document.createElement('tr');
+        row.className = 'transition hover:bg-gray-50';
 
         row.appendChild(createCell(student.id));
         row.appendChild(createCell(student.name));
@@ -93,15 +140,22 @@ document.addEventListener('DOMContentLoaded', function () {
         row.appendChild(createCell(student.age));
 
         const actions = document.createElement('td');
+        actions.className = 'px-5 py-4 whitespace-nowrap';
 
         const showUrl = studentTableBody.dataset.showUrl.replace('__ID__', student.id);
         const editUrl = studentTableBody.dataset.editUrl.replace('__ID__', student.id);
         const deleteUrl = studentTableBody.dataset.deleteUrl.replace('__ID__', student.id);
 
-        actions.appendChild(createLink('View', showUrl));
-        actions.appendChild(document.createTextNode(' '));
-        actions.appendChild(createLink('Edit', editUrl));
-        actions.appendChild(document.createTextNode(' '));
+        const actionContainer = document.createElement('div');
+        actionContainer.className = 'flex items-center gap-3';
+
+        actionContainer.appendChild(
+            createLink('View', showUrl, 'font-medium text-blue-600 hover:text-blue-800')
+        );
+
+        actionContainer.appendChild(
+            createLink('Edit', editUrl, 'font-medium text-gray-700 hover:text-blue-600')
+        );
 
         const form = document.createElement('form');
         form.method = 'POST';
@@ -120,6 +174,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const button = document.createElement('button');
         button.type = 'submit';
         button.textContent = 'Delete';
+        button.className = 'font-medium text-red-600 hover:text-red-800';
 
         form.appendChild(csrf);
         form.appendChild(method);
@@ -131,7 +186,8 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        actions.appendChild(form);
+        actionContainer.appendChild(form);
+        actions.appendChild(actionContainer);
         row.appendChild(actions);
 
         return row;
@@ -175,6 +231,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const cell = document.createElement('td');
 
                 cell.colSpan = 6;
+                cell.className = 'px-5 py-10 text-center text-gray-500';
                 cell.textContent = 'No students found.';
 
                 row.appendChild(cell);
@@ -221,7 +278,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 300);
     });
 
-    // Load the first page when the page opens
     loadStudents(1);
 });
 </script>

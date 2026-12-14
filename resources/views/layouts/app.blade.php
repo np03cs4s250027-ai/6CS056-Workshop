@@ -1,107 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>@yield('title', 'Laravel Workshop 4')</title>
+    <title>{{ config('app.name', 'Training Institute Management System') }}</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            background: #f4f4f4;
-        }
-
-        nav {
-            background: #222;
-            padding: 15px;
-        }
-
-        nav a {
-            color: white;
-            margin-right: 20px;
-            text-decoration: none;
-        }
-
-        main {
-            max-width: 1000px;
-            margin: 30px auto;
-            background: white;
-            padding: 25px;
-        }
-
-        footer {
-            text-align: center;
-            padding: 20px;
-            color: #555;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            border: 1px solid #ddd;
-            padding: 10px;
-            text-align: left;
-        }
-
-        input, textarea, select {
-            width: 100%;
-            padding: 9px;
-            margin: 5px 0 15px;
-            box-sizing: border-box;
-        }
-
-        button, .btn {
-            padding: 8px 14px;
-            cursor: pointer;
-        }
-
-        .alert {
-            padding: 12px;
-            margin-bottom: 15px;
-            background: #e5f5e8;
-        }
-
-        .error {
-            color: red;
-        }
-    </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body>
+<body class="min-h-screen bg-gray-100 text-gray-900 flex flex-col">
 
-    <nav>
-        @auth
-            <a href="{{ route('students.index') }}">Students</a>
-            <a href="{{ route('courses.index') }}">Courses</a>
+    {{-- Navigation Component --}}
+    @include('components.navbar')
 
-            <form action="{{ route('logout') }}" method="POST" style="display:inline;">
-                @csrf
-                <button type="submit">Logout</button>
-            </form>
-        @endauth
+    {{-- Main Content --}}
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
-        @guest
-            <a href="{{ route('login') }}">Login</a>
-            <a href="{{ route('register') }}">Register</a>
-        @endguest
-    </nav>
+        @if (session('success'))
+            <div class="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-green-800">
+                {{ session('success') }}
+            </div>
+        @endif
 
-    <main>
-
-        <x-alert.message />
+        @if (session('error'))
+            <div class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800">
+                {{ session('error') }}
+            </div>
+        @endif
 
         @yield('content')
 
     </main>
 
-    <footer>
-        Laravel Workshop 4 - Authentication and Authorization
-    </footer>
+    {{-- Footer Component --}}
+    @include('components.footer')
 
 </body>
 </html>
